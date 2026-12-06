@@ -1,21 +1,32 @@
 class Solution {
 public:
 
-    int fnc(vector<int>& nums, int target,int ind){
-
-        if(ind <0){
-            return target==0;
+int fnc(vector<int>& arr,int sum,int ind,vector<vector<int>>&dp){
+       
+        if(ind==0){
+             if(sum==0 && arr[0]==0) return 2;
+             if( sum==0 || arr[0]==sum )return 1;
+             return 0;
         }
+        if(dp[ind][sum]!=-1) return dp[ind][sum];
+        int notPick=fnc(arr,sum,ind-1,dp);
+        int pick=0;
+        if(arr[ind]<=sum) pick=fnc(arr,sum-arr[ind],ind-1,dp);
         
-
-        int add=fnc(nums,target+nums[ind],ind-1);
-        int sub=fnc(nums,target-nums[ind],ind-1);
-
-        return add+sub;
-
+        return dp[ind][sum]=notPick+pick;
     }
     int findTargetSumWays(vector<int>& nums, int target) {
         
-        return fnc(nums,target,nums.size()-1);
+        int totS=0;
+
+        for(int i=0;i<nums.size();i++){
+            totS+=nums[i];
+        }
+
+        if((totS-target)<0 || (totS-target)%2!=0) return 0;
+        int goal=(totS-target)/2;
+
+        vector<vector<int>>dp(nums.size(),vector<int>(goal+1,-1));
+        return fnc(nums,goal,nums.size()-1,dp);
     }
 };
